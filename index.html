@@ -137,6 +137,7 @@ select{font-size:16px;padding:8px;border-radius:10px;border:1.5px solid var(--li
 </nav>
 
 <script src="data.js"></script>
+<script src="stpages.js"></script>
 <script>
 {
 const GROUPS=["Under 19s","Gender, reproductive and sexual health","Long-term conditions incl. cancer","Older adults, frailty and end of life","Mental health incl. addiction","Urgent and unscheduled care","Health disadvantage and vulnerabilities","Ethnicity, culture, diversity, inclusion","New undifferentiated presentations","Prescribing","Investigations and results","Professional conversations and dilemmas"];
@@ -148,6 +149,9 @@ const GR=["CP","P","F","CF"],GRN={CP:"Clear pass",P:"Pass",F:"Fail",CF:"Clear fa
 const EXAM=new Date("2027-03-09T09:00:00");
 const PLAN=window.PLAN||[],STATIONS=window.STATIONS||{},STIDX=window.STIDX||{},DVLA=window.DVLA||[];
 const IDXG={"Cardiology":2,"Dermatology and allergy":8,"Older adults and palliative":3,"Endocrine and kidney":2,"ENT and eye":8,"Ethics":11,"Gut and blood":8,"Women's health":1,"Men's health":1,"Mental health":4,"Neurology":8,"Children":0,"Respiratory":2,"MSK":8,"Travel and infection":8};
+const BOOK="your mock booklet";
+const pg=n=>{const r=(window.STPAGES||{})[n];return r?{p:`${r[0]-2}–${r[1]-2}`,f:`${r[0]}–${r[1]}`}:null};
+const pgText=n=>{const r=pg(n);return r?`Booklet pages ${r.p} (PDF pages ${r.f})`:""};
 const stGroup=n=>{for(const k in STIDX)if(STIDX[k].includes(n))return IDXG[k]??8;return 8};
 const SHEET={dg:["Let the patient tell their story first","Used the notes and context given","Asked red flags out loud","Psychosocial context and ICE","Reached a sensible working diagnosis"],cm:["Offered options, including wait-and-see or self-care","Followed guidelines; prescribed safely","Referred appropriately and named urgency","Dealt with all problems and the risks","Safety-net with specific triggers, and follow-up"],rto:["Picked up and responded to cues","Explained in plain language, checked understanding","Shared decision, plan agreed with patient","Empathy, respect, no judgement","Ethics, consent, capacity, safeguarding if relevant"]};
 const GRDEF={CP:"above the standard of a newly qualified, independent GP",P:"sufficiently demonstrated at that standard",F:"insufficiently demonstrated at that standard",CF:"clearly below that standard"};
@@ -261,7 +265,7 @@ function home(){
   const c=groupCounts(),days=Math.max(0,Math.ceil((EXAM-Date.now())/864e5)),w=weekNow(),W=PLAN[w]||[];
   const sug=CASES.filter(x=>inWeek(x.n,w)).slice(0,3);
   const done=new Set(attempts.map(a=>a.cid));
-  const stl=ns=>ns.length?`<ul class="list">${ns.map(n=>`<li><button data-open-st="${n}"><span class="num">S${n}</span><span>${esc(STATIONS[n]||"")}</span><span class="tag ${done.has("s"+n)?"full":""}">${done.has("s"+n)?"Done":"Time it"}</span></button></li>`).join("")}</ul>`:"";
+  const stl=ns=>ns.length?`<ul class="list">${ns.map(n=>`<li><button data-open-st="${n}"><span class="num">S${n}</span><span>${esc(STATIONS[n]||"")}${pg(n)?`<br><span class="muted small">p. ${pg(n).p}</span>`:""}</span><span class="tag ${done.has("s"+n)?"full":""}">${done.has("s"+n)?"Done":"Time it"}</span></button></li>`).join("")}</ul>`:"";
   const recent=attempts.slice(0,3);
   return `<section class="band"><div class="wrap hero">
   <div>${ringSVG(c,days)}</div>
@@ -298,7 +302,7 @@ function casesView(){
   <input class="search" id="q" type="search" placeholder="Search 125 topics and 24 role cards" value="${esc(filter.q)}" autocomplete="off">
   <div class="chips"><button class="chip" data-fg="-1" aria-pressed="${filter.g<0}">All groups</button>${SHORT.map((g,i)=>`<button class="chip" data-fg="${i}" aria-pressed="${filter.g===i}">${esc(g)}</button>`).join("")}</div>
   <div class="row" style="margin:6px 0 4px"><button class="chip" data-full aria-pressed="${filter.full}">Full role cards only</button><button class="chip" data-surprise>Surprise me</button>${pickMode==="ai"&&filter.g>=0?`<button class="chip" data-gen-group>New case in this group</button>`:""}</div>
-  ${pickMode==="pair"?`<div class="card" style="margin:12px 0"><h3>Booklet station</h3><p class="small muted">Run any of the 225 mock booklet stations: the app times it and gives you the feedback sheet. Case text stays in her booklet.</p><div class="row"><input id="stn" type="number" inputmode="numeric" min="1" max="225" placeholder="Station number" style="width:10em;font-size:16px;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg)"><button class="btn ghost" data-st-go>Time and mark it</button></div></div>`:""}
+  ${pickMode==="pair"?`<div class="card" style="margin:12px 0"><h3>Booklet station</h3><p class="small muted">Run any of the 225 mock booklet stations: the app times it and gives you the feedback sheet. Case text stays in her booklet.</p><div class="row"><input id="stn" type="number" inputmode="numeric" min="1" max="225" placeholder="Station number" style="width:10em;font-size:16px;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg)"><button class="btn ghost" data-st-go>Time and mark it</button></div><p class="small" id="stpg" style="margin:8px 0 0"></p></div>`:""}
   ${filter.nums?`<button class="chip" data-clear-nums aria-pressed="true">Week ${filter.wk+1} topics ✕</button>`:""}
   <div id="clist">${caseLists()}</div>
   ${referenceHTML()}
@@ -433,13 +437,13 @@ function sessionBar(){
   </div></div>`;
 }
 function briefHTML(c){
-  if(c.booklet)return `<div class="notes"><span class="tag">${esc(c.m)}</span>\n\nRead the candidate information for <b>station ${c.booklet}</b> in the booklet.</div>`;
+  if(c.booklet)return `<div class="notes"><span class="tag">${esc(c.m)}</span>\n\nRead the candidate information for <b>station ${c.booklet}</b> in ${BOOK}.\n${pgText(c.booklet)}</div>`;
   if(c.brief)return `<div class="notes"><span class="tag">${esc(c.m)}</span>\n\n${esc(c.brief)}</div>`;
   return `<div class="notes">Your colleague will play a patient with: <b>${esc(c.t)}</b>.\nNo other notes in the record.</div>`;
 }
 function roleHTML(c){
   const crib=cribFor(c);
-  if(c.booklet)return `<div class="card"><h3>Station ${c.booklet}</h3><p class="small">Use the patient brief for station ${c.booklet} in the booklet. Keep its marking scheme hidden until feedback, then use the Checklist tab.</p></div>`;
+  if(c.booklet)return `<div class="card"><h3>Station ${c.booklet}</h3><p class="small"><b>${pgText(c.booklet)}</b> in ${BOOK}.</p><p class="small">Use the patient brief for station ${c.booklet} in the booklet. Keep its marking scheme hidden until feedback, then use the Checklist tab.</p></div>`;
   if(!c.p){
     return `<div class="card"><h3>No full role card for this topic</h3><p class="small">Improvise a patient: choose an age, a job and one worry. Give the story freely, but reveal red flags only if asked. Use the crib below to mark management.</p>
     ${sample?`<button class="btn" data-gen ${sess.busy?"disabled":""}>${sess.busy?`<span class="spin"></span> Writing role card…`:"Write a full role card with Claude"}</button>`:`<p class="muted small">The online version in Claude can write a full role card for this topic.</p>`}</div>${cribHTML(crib)}`;
@@ -658,7 +662,8 @@ document.addEventListener("change",e=>{
   const map={"s-read":["read",+t.value],"s-len":["len",+t.value],"s-beep":["beep",t.checked],"s-voice":["voice",t.checked],"s-pause":["aiPause",t.checked]};
   if(map[t.id]){S[map[t.id][0]]=map[t.id][1];ls.set("settings",S)}
 });
-document.addEventListener("input",e=>{if(e.target.id==="q"){filter.q=e.target.value;const l=$("#clist");if(l)l.innerHTML=caseLists()}});
+document.addEventListener("input",e=>{if(e.target.id==="stn"){const o=$("#stpg"),n=+e.target.value;if(o)o.textContent=n>=1&&n<=225?`Station ${n}: ${pgText(n)}`:""}
+if(e.target.id==="q"){filter.q=e.target.value;const l=$("#clist");if(l)l.innerHTML=caseLists()}});
 let listening=false;
 async function micToggle(){
   if(!dict)return;
