@@ -29,7 +29,7 @@ h2{font-size:22px;line-height:1.2;margin:0 0 10px;font-weight:800;letter-spacing
 h3{font-size:17px;margin:0 0 6px;font-weight:700}
 p{margin:0 0 10px}
 .muted{color:var(--muted)}
-.stb{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:6px;border:1px solid}.st-verified{color:#0d5c3f;background:#e6f4ec;border-color:#a9d6bd}.st-corrected{color:#8a1c1c;background:#fdecec;border-color:#e8b4b4}.st-partly{color:#7a5200;background:#fff4dc;border-color:#e6cd8f}.st-from{color:#4a5561;background:#eef1f4;border-color:#c9d1d9}
+.stb{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:6px;border:1px solid}.st-verified{color:#0d5c3f;background:#e6f4ec;border-color:#a9d6bd}.st-corrected{color:#8a1c1c;background:#fdecec;border-color:#e8b4b4}.st-partly{color:#7a5200;background:#fff4dc;border-color:#e6cd8f}.st-from,.st-unverified{color:#4a5561;background:#eef1f4;border-color:#c9d1d9}.was{display:block;margin-top:4px;padding:3px 7px;border-left:3px solid #b33;background:#fbecec;color:#6b2a2a;font-size:12px;border-radius:4px}.was b{background:#7a1f1f;color:#fff;font-size:10px;padding:0 4px;border-radius:3px;margin-right:4px}.srcs a{color:#1d4f91;word-break:break-word}
 .small{font-size:14px}
 .band{background:var(--deep);color:var(--onDeep);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:26px}
 .band .muted{color:color-mix(in srgb,var(--onDeep) 72%,transparent)}
@@ -290,7 +290,7 @@ function home(){
   </div>`;
 }
 const caseRow=c=>`<li><button data-open="${c.id}"><span class="num">${c.n}</span><span><b>${esc(c.t)}</b><br><span class="muted small">${esc(SHORT[c.g])} · ${esc(c.m)}</span></span><span class="tag full">Role card</span></button></li>`;
-const presRow=p=>`<li><button data-open="p${p.n}"><span class="num">${p.n}</span><span><b>${esc(p.t)}</b><br><span class="muted small">${esc(SHORT[p.g])}</span> <span class="stb st-${(p.st||"From memory").split(" ")[0].toLowerCase()}" style="font-size:9px;padding:1px 5px">${esc(p.st||"From memory")}</span></span><span class="tag">Topic</span></button></li>`;
+const presRow=p=>`<li><button data-open="p${p.n}"><span class="num">${p.n}</span><span><b>${esc(p.t)}</b><br><span class="muted small">${esc(SHORT[p.g])}</span> <span class="stb st-${(p.st||"Unverified").split(" ")[0].toLowerCase()}" style="font-size:9px;padding:1px 5px">${esc(p.st||"Unverified")}</span></span><span class="tag">Topic</span></button></li>`;
 function attemptRow(a){
   const g=DOM.map(([k])=>a.grades?.[k]?`<b class="g-${a.grades[k]}">${a.grades[k]}</b>`:"–").join(" ");
   return `<li><button data-view-attempt="${esc(a.id)}"><span class="num">${esc(a.n||"")}</span><span><b>${esc(a.t)}</b><br><span class="muted small">${new Date(a.at).toLocaleDateString("en-GB",{day:"numeric",month:"short"})} · ${a.mode==="ai"?"AI patient":"Colleague"}</span></span><span class="small" style="white-space:nowrap">${g}</span></button></li>`;
@@ -370,7 +370,7 @@ function settings(){
   <label class="set"><span>Consultation length</span><select id="s-len">${[10,12,15,20].map(m=>`<option value="${m}" ${S.len==m?"selected":""}>${m} min${m===12?" (exam)":""}</option>`).join("")}</select></label>
   <label class="set"><span>Beep when it's time to move to the plan (6 of 12 min), at the final minute and at time up</span><input type="checkbox" id="s-beep" ${S.beep?"checked":""} style="width:22px;height:22px"></label>
   <div class="card" style="margin-top:20px"><h3>Offline version</h3><p class="small">This copy works with no signal and keeps your history on this phone only. The AI patient lives in the online version in Claude.</p>
-  <p class="small">Case content and feedback are practice aids, not clinical guidance. Management points in the topics come from the revision guide: written from memory on 30 Nov 2026, then checked against current UK guidance on 7 Dec 2026. Each topic shows whether it was verified, corrected, partly verified or is still from memory, with its source. Check anything important against CKS and the BNF.</p></div>
+  <p class="small">Case content and feedback are practice aids, not clinical guidance. Management points in the topics come from the revision guide: written from memory on 30 Nov 2026, then checked against current UK guidance on 7 Dec 2026. Each topic shows whether it was verified, corrected, partly verified or unverified, with links to its sources and the old text of anything changed. Check anything important against CKS and the BNF.</p></div>
   </div>`;
 }
 
@@ -391,7 +391,7 @@ async function genCase(groupOnly){
   const prompt=`Write one realistic role-play case for practising the RCGP SCA (Simulated Consultation Assessment), set in NHS general practice in England.
 Clinical experience group: ${GROUPS[sess.c.g]}.
 ${groupOnly?"Choose any common, exam-typical presentation for this group.":`Presentation: ${sess.c.t}.`}
-${crib?`Keep management consistent with these revision notes (status: ${crib.st||"From memory"}; ${crib.ck||""}):\nExplain: ${crib.ex||""}\nFirst line: ${crib.l1||""}\nSecond line: ${crib.l2||""}\nRed flags: ${crib.rf||""}\nDVLA: ${crib.dv||""}`:""}
+${crib?`Keep management consistent with these revision notes (status: ${crib.st||"Unverified"}; ${crib.ck||""}):\nExplain: ${crib.ex||""}\nFirst line: ${crib.l1||""}\nSecond line: ${crib.l2||""}\nRed flags: ${crib.rf||""}\nDVLA: ${crib.dv||""}`:""}
 Make the patient a specific person (vary age, sex, ethnicity, job) with one psychosocial complication and one hidden concern. The case must be completable in 12 minutes. Physical examination is not assessed; give brief findings the doctor gets only if they say they would examine.
 Return JSON only, exactly this shape:
 {"t":"short case title","m":"Face to face" or "Telephone" or "Video","brief":"candidate notes: name, age, relevant record, medicines, recent results (2-4 sentences)","p":{"who":"name, age, occupation","open":"the patient's first words","story":"what they say freely","ask":["5-7 facts revealed only if asked"],"ice":{"i":"ideas","c":"concerns","e":"expectations"},"cues":"manner and how they react","hidden":"what they reveal only if explored","exam":"findings if examined"},"mk":{"dg":["3 data-gathering points"],"cm":["4-5 management points"],"rto":["3 relating-to-others points"]}}`;
@@ -458,9 +458,10 @@ function roleHTML(c){
    ${p.hidden&&p.hidden!=="None."?`<dt>Hidden agenda</dt><dd>${esc(p.hidden)}</dd>`:""}
    <dt>If the doctor examines</dt><dd>${esc(p.exam)}</dd></dl></div>${crib?cribHTML(crib,true):""}`;
 }
+function wasL(p,k){return (p.wa&&p.wa[k])?`<span class="was"><b>WAS</b>${esc(p.wa[k])}</span>`:"";}
 function cribHTML(p,fold){
   if(!p)return "";
-  const body=`<dl>${p.ex?`<dt>Explanation</dt><dd>${esc(p.ex)}</dd>`:""}<dt>First line</dt><dd>${esc(p.l1)}</dd><dt>Second line</dt><dd>${esc(p.l2)}</dd><dt>Red flags</dt><dd>${esc(p.rf)}</dd><dt>DVLA</dt><dd>${esc(p.dv)}</dd></dl><p class="small" style="margin-top:8px"><span class="stb st-${(p.st||"From memory").split(" ")[0].toLowerCase()}">${esc(p.st||"From memory")}</span></p><p class="muted small" style="margin-top:4px">${esc(p.ck||"")}</p><p class="muted small" style="margin-top:4px">From the revision guide (topic ${p.n}). Written from memory 30 Nov 2026, checked against UK guidance 7 Dec 2026. [corrected] marks text that was fixed. Check doses in the BNF.</p>`;
+  const body=`<dl>${p.ex?`<dt>Explanation</dt><dd>${esc(p.ex)}</dd>`:""}<dt>First line</dt><dd>${esc(p.l1)}${wasL(p,"l1")}</dd><dt>Second line</dt><dd>${esc(p.l2)}${wasL(p,"l2")}</dd><dt>Red flags</dt><dd>${esc(p.rf)}${wasL(p,"rf")}</dd><dt>DVLA</dt><dd>${esc(p.dv)}${wasL(p,"dv")}</dd></dl><p class="small" style="margin-top:8px"><span class="stb st-${(p.st||"Unverified").split(" ")[0].toLowerCase()}">${esc(p.st||"Unverified")}</span></p><p class="muted small" style="margin-top:4px">${esc(p.ck||"")}</p>${(p.sr&&p.sr.length)?`<p class="muted small srcs" style="margin-top:4px">Sources: ${p.sr.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join("; ")}</p>`:""}<p class="muted small" style="margin-top:4px">From the revision guide (topic ${p.n}). Written from memory 30 Nov 2026, checked twice against UK guidance 7 Dec 2026. [corrected] marks fixed text; WAS shows the old text. Check doses in the BNF.</p>`;
   return fold?`<details class="card" style="margin-top:12px"><summary>Guide crib: ${esc(p.t)}</summary>${body}</details>`:`<div class="card" style="margin-top:12px"><h3>Guide crib: ${esc(p.t)}</h3>${body}</div>`;
 }
 function checkItems(c,k){const a=(c.mk?.[k]||[]).map((x,i)=>({id:k+i,x,own:1}));return a.concat(SHEET[k].map((x,i)=>({id:k+"s"+i,x})))}
@@ -573,7 +574,7 @@ CASE
 Notes given to the doctor: ${c.brief}
 Patient role card: ${JSON.stringify(c.p)}
 Examiner points: ${JSON.stringify(c.mk)}
-${crib?`Revision guide crib (${crib.st||"From memory"}; ${crib.ck||""}): first line ${crib.l1}; second line ${crib.l2}; red flags ${crib.rf}; DVLA ${crib.dv}`:""}
+${crib?`Revision guide crib (${crib.st||"Unverified"}; ${crib.ck||""}): first line ${crib.l1}; second line ${crib.l2}; red flags ${crib.rf}; DVLA ${crib.dv}`:""}
 TRANSCRIPT (times are minutes:seconds into the consultation)
 ${tr}
 Return JSON only:
