@@ -1,0 +1,676 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SCA Practice</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SCA Practice"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0d4a39"><meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>:root{padding:env(safe-area-inset-top,0) 0 0}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<style>
+/* VOICE everyday study tool, calm and exact, used under exam pressure
+   IDEA the consulting-room clock: twelve cases, twelve minutes, twelve experience groups
+   PICTURE a 12-segment ring: on home it fills with groups practised; in a case it is the 12-minute dial
+   COLOUR white ground, deep surgery green band, coral for time warnings, one colour per marking domain
+   TYPE Figtree 800 display, Figtree text
+   LAYOUT phone first: band with ring, then actions and list; tab bar at bottom. Laptop: ring beside the week plan */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1613);--ink:light-dark(#10201b,#e6eeeb);--muted:light-dark(#566660,#9db0a9);
+--deep:light-dark(#0d4a39,#0f3a2e);--onDeep:#f3faf7;--deepSoft:light-dark(#d9ebe4,#173f33);
+--tint:light-dark(#f1f6f4,#13211d);--line:light-dark(#d7e2de,#25362f);
+--acc:light-dark(#e9472a,#ff7b5c);--warn:light-dark(#c98100,#ffbf47);
+--dg:light-dark(#2456d3,#86a7ff);--cm:light-dark(#0a855a,#53d6a0);--rto:light-dark(#ad2f78,#f28fc6);
+--patient:light-dark(#e8f2ee,#1a2d27);--doc:light-dark(#0d4a39,#1f6b55)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+h2{font-size:22px;line-height:1.2;margin:0 0 10px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:17px;margin:0 0 6px;font-weight:700}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.band{background:var(--deep);color:var(--onDeep);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:26px}
+.band .muted{color:color-mix(in srgb,var(--onDeep) 72%,transparent)}
+.hero{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.hero{grid-template-columns:300px minmax(0,1fr);align-items:center}}
+.ring{width:min(300px,78vw);aspect-ratio:1;margin:0 auto;display:block}
+.ring text{font-family:Figtree,system-ui,sans-serif}
+.groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;margin-top:12px;font-size:14px}
+.groups button{all:unset;cursor:pointer;display:flex;gap:8px;align-items:center;padding:4px 0}
+.groups .sw{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid color-mix(in srgb,var(--onDeep) 45%,transparent)}
+.groups .ct{margin-left:auto;font-variant-numeric:tabular-nums;opacity:.85}
+.section{padding-block:22px}
+.cta{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:600px){.cta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.big{all:unset;cursor:pointer;display:block;padding:18px;border-radius:16px;border:1.5px solid var(--line);background:var(--tint)}
+.big b{display:block;font-size:19px;margin-bottom:4px}
+.big:focus-visible,.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.big.ai{background:var(--deep);color:var(--onDeep);border-color:var(--deep)}
+.big.ai span{opacity:.85}
+.btn{appearance:none;border:1.5px solid var(--deep);background:var(--deep);color:var(--onDeep);border-radius:12px;padding:11px 16px;min-height:44px;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.warn{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.card+.card{margin-top:12px}
+.week{border-left:4px solid var(--acc);padding:2px 0 2px 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 13px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);margin:10px 0}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-bottom:1px solid var(--line)}
+.list button{all:unset;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;width:100%}
+.num{font-weight:800;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--tint);border:1px solid var(--line);white-space:nowrap}
+.tag.full{background:var(--deepSoft);border-color:transparent}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{all:unset;cursor:pointer;text-align:center;padding:9px 0 10px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.tabs button svg{display:block;margin:0 auto 2px;width:24px;height:24px}
+.tabs button[aria-current=page]{color:var(--deep)}
+:root[data-theme=dark] .tabs button[aria-current=page]{color:var(--cm)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs button[aria-current=page]{color:var(--cm)}}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:11}
+.clock{display:flex;align-items:center;gap:12px}
+.time{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-width:4.2ch}
+.time.over{color:var(--acc)}
+.track{flex:1;height:10px;border-radius:6px;background:var(--tint);position:relative;overflow:hidden;border:1px solid var(--line)}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--cm);width:0}
+.track .m{position:absolute;top:0;bottom:0;width:2px;background:var(--acc)}
+.phase{font-size:13.5px;font-weight:600;color:var(--muted)}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin:12px 0}
+.seg button{flex:1;border:0;background:transparent;padding:10px 6px;font-weight:700;font-size:14px;cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.notes{background:var(--tint);border-radius:14px;padding:16px;white-space:pre-wrap}
+dl{margin:0}
+dt{font-weight:700;margin-top:10px;font-size:14px;color:var(--muted)}
+dd{margin:2px 0 0}
+dd ul,.card ul{margin:4px 0;padding-left:20px}
+.open{font-size:18px;font-style:italic;border-left:4px solid var(--deep);padding-left:12px;margin:6px 0 12px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--deep)}
+.dom{border-left:5px solid var(--c);padding-left:12px;margin:16px 0}
+.dom h3{color:var(--c)}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.grades button{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 2px;font-weight:700;font-size:13.5px;cursor:pointer;min-height:44px}
+.grades button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+textarea{width:100%;min-height:90px;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);font-size:16px}
+.chat{display:flex;flex-direction:column;gap:10px;padding-block:14px}
+.msg{max-width:86%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.pt{background:var(--patient);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.dr{background:var(--doc);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg .ts{display:block;font-size:12px;opacity:.7;margin-top:2px}
+.compose{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom,0px));background:var(--bg);padding-block:10px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:flex-end}
+.compose textarea{min-height:48px;max-height:140px;resize:none}
+.dial{display:block;width:min(260px,70vw);margin:4px auto 0}
+.empty{padding:22px;border:1.5px dashed var(--line);border-radius:14px;color:var(--muted)}
+.bars .r{display:grid;grid-template-columns:150px minmax(0,1fr) 3.5em;gap:10px;align-items:center;padding:6px 0}
+.bars .t{height:12px;border-radius:6px;background:var(--tint);overflow:hidden}
+.bars .t i{display:block;height:100%;background:var(--c)}
+.bars b{font-variant-numeric:tabular-nums;text-align:right}
+@media(max-width:420px){.bars .r{grid-template-columns:110px minmax(0,1fr) 3.2em}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5em,1fr));gap:12px;margin:12px 0}
+.stat{background:var(--tint);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:28px;font-weight:800;line-height:1.1}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+.g-CP{color:var(--cm)}.g-P{color:var(--dg)}.g-F{color:var(--warn)}.g-CF{color:var(--acc)}
+label.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+select{font-size:16px;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg)}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.note{font-size:14px;background:var(--tint);border-radius:10px;padding:10px 12px;margin:10px 0}
+</style>
+
+<main id="view"><div class="wrap section"><p>Loading the practice room…</p></div></main>
+<nav class="tabs" id="tabs" aria-label="Sections">
+<button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today</button>
+<button data-go="cases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Cases</button>
+<button data-go="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</button>
+<button data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+</nav>
+
+<script src="data.js"></script>
+<script>
+{
+const GROUPS=["Under 19s","Gender, reproductive and sexual health","Long-term conditions incl. cancer","Older adults, frailty and end of life","Mental health incl. addiction","Urgent and unscheduled care","Health disadvantage and vulnerabilities","Ethnicity, culture, diversity, inclusion","New undifferentiated presentations","Prescribing","Investigations and results","Professional conversations and dilemmas"];
+const SHORT=["Under 19s","Sexual & repro","Long-term & cancer","Older adults","Mental health","Urgent care","Disadvantage","Culture & diversity","Undifferentiated","Prescribing","Results","Professional"];
+const SEC={"Heart and circulation":2,"Lungs, ear, nose and throat":2,"Hormones and metabolism":2,"Gut and liver":8,"Kidneys, bladder and men's health":8,"Joints, back and muscles":8,"Brain and nerves":8,"Mental health":4,"Women's and sexual health":1,"Children":0,"Skin and eyes":8,"Older adults and end of life":3,"Professional conversations and dilemmas":11,"Abnormal results":10,"Ethics, law and professional dilemmas":11,"Other booklet-style presentations":8};
+const OVR={66:9,95:9,97:9,98:11,114:7,115:1,116:7,60:4,1:5,8:5,54:5,81:0};
+const DOM=[["dg","Data gathering and diagnosis","--dg"],["cm","Clinical management and complexity","--cm"],["rto","Relating to others","--rto"]];
+const GR=["CP","P","F","CF"],GRN={CP:"Clear pass",P:"Pass",F:"Fail",CF:"Clear fail"},GRV={CP:3,P:2,F:1,CF:0};
+const EXAM=new Date("2027-03-09T09:00:00");
+const PLAN=window.PLAN||[],STATIONS=window.STATIONS||{},STIDX=window.STIDX||{},DVLA=window.DVLA||[];
+const IDXG={"Cardiology":2,"Dermatology and allergy":8,"Older adults and palliative":3,"Endocrine and kidney":2,"ENT and eye":8,"Ethics":11,"Gut and blood":8,"Women's health":1,"Men's health":1,"Mental health":4,"Neurology":8,"Children":0,"Respiratory":2,"MSK":8,"Travel and infection":8};
+const stGroup=n=>{for(const k in STIDX)if(STIDX[k].includes(n))return IDXG[k]??8;return 8};
+const SHEET={dg:["Let the patient tell their story first","Used the notes and context given","Asked red flags out loud","Psychosocial context and ICE","Reached a sensible working diagnosis"],cm:["Offered options, including wait-and-see or self-care","Followed guidelines; prescribed safely","Referred appropriately and named urgency","Dealt with all problems and the risks","Safety-net with specific triggers, and follow-up"],rto:["Picked up and responded to cues","Explained in plain language, checked understanding","Shared decision, plan agreed with patient","Empathy, respect, no judgement","Ethics, consent, capacity, safeguarding if relevant"]};
+const GRDEF={CP:"above the standard of a newly qualified, independent GP",P:"sufficiently demonstrated at that standard",F:"insufficiently demonstrated at that standard",CF:"clearly below that standard"};
+const OVERALL=["Pass","Bare pass","Bare fail","Fail"];
+const SHAPE=[[1,"Open, then let the patient talk"],[5,"Targeted history, red flags, ICE"],[6,"Say the working diagnosis in plain words"],[11,"Shared plan: the heaviest-weighted domain"],[12,"Safety-net with specifics and summarise"]];
+const DESCR=`RCGP passing-level descriptors (Marking and results page, amended June 2025):
+Data gathering and diagnosis: systematically gathers targeted information ensuring safety; uses existing information and wider context; establishes presence or absence of red flags; elicits psychological and social information; structured, evidence-based diagnostic reasoning using probability; revises hypotheses; reaches a reasonable working hypothesis for undifferentiated problems.
+Clinical management and medical complexity (weighted more heavily): safe, appropriate options with prioritisation, continuity, time and self-management; considers wait and see; self-care and lifestyle; applies national/local guidelines; safe prescribing; refers when required, mindful of resources; safe follow-up and continuity; coordinates care; varies options to circumstances and preferences; defensible decisions; manages all conditions, multimorbidity and polypharmacy; prioritises by risk; manages uncertainty; health promotion; engages support agencies; recognises and acts on adult and child safeguarding.
+Relating to others: ethical awareness; person-centred communication; flexibility to overcome communication barriers; respect without discrimination; owns decisions while aware of limits; respects cultural differences, autonomy, consent, capacity and best interests; explores agenda, health beliefs and preferences; responds to significant cues; understandable language; tailors explanations; negotiates a mutually acceptable plan; checks understanding; empathy; recognises impact on family and carers; challenges unhelpful beliefs respectfully.
+These are not a tick box; grade relative to a newly qualified, independent GP.`;
+
+const PRES=(window.PRES||[]).map(p=>({...p,g:OVR[p.n]??SEC[p.s]??8}));
+const CASES=window.CASES||[];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=ms=>{const neg=ms<0;ms=Math.abs(ms);const s=Math.floor(ms/1000);return (neg?"+":"")+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const ls={get(k,d){try{const v=localStorage.getItem("sca:"+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem("sca:"+k,JSON.stringify(v))}catch{}}};
+
+let S=Object.assign({read:2,len:12,beep:true,voice:false,aiPause:true},ls.get("settings",{}));
+let view="home",filter={g:-1,q:"",full:false},sess=null,tick=null,attempts=[],store="local",col=null,storeMsg="";
+let sample=null,tts=null,dict=null,aiChecked=false,audio=null,wake=null;
+
+/* ---------- storage ---------- */
+async function initStore(){
+  attempts=ls.get("attempts",[]);
+  const C=window.claude;
+  if(C&&C.use){
+    try{
+      const [db,user]=await Promise.all([C.use("db"),C.use("user")]);
+      if(db&&user){
+        const id=await user.id();
+        if(id){
+          col=db.collection("data/users/"+id);
+          const snap=await Promise.race([col.get(),new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),10000))]);
+          const cloud=snap.docs.map(d=>({id:d.id,...d.data()})).filter(a=>a.kind==="attempt");
+          const ids=new Set(cloud.map(a=>a.id));
+          const pending=attempts.filter(a=>!ids.has(a.id));
+          for(const a of pending){try{await col.doc(a.id).set(a);cloud.push(a)}catch{}}
+          attempts=cloud;store="cloud";ls.set("attempts",[]);
+        }
+      }
+    }catch(e){storeMsg="Couldn't reach your saved history, so this device is keeping it for now."}
+  }
+  attempts.sort((a,b)=>b.at-a.at);render();
+}
+async function saveAttempt(a){
+  attempts.unshift(a);
+  if(store==="cloud"&&col){try{await col.doc(a.id).set(a);return true}catch{storeMsg="Saving online failed; kept on this device."}}
+  ls.set("attempts",attempts.filter(x=>!x.cloud));return false;
+}
+async function deleteAttempt(id){
+  attempts=attempts.filter(a=>a.id!==id);
+  if(store==="cloud"&&col){try{await col.doc(id).delete()}catch{}}else ls.set("attempts",attempts);
+  render();
+}
+async function initAI(){
+  const C=window.claude;
+  if(C&&C.use){
+    const [a,b,c]=await Promise.all([C.use("sample").catch(()=>null),C.use("tts").catch(()=>null),C.use("dictation").catch(()=>null)]);
+    sample=a;tts=b;dict=c;
+  }
+  aiChecked=true;render();
+}
+
+/* ---------- helpers ---------- */
+const wkStart=i=>new Date(2026,10,30+7*i);
+function weekNow(){const t=Date.now();let w=0;PLAN.forEach((x,i)=>{if(t>=wkStart(i).getTime())w=i});return w}
+function readNums(w){const r=String(PLAN[w]?.[8]||""),out=[];r.split(",").forEach(p=>{const m=p.trim().match(/^(\d+)(?:\s*[–-]\s*(\d+))?$/);if(m){const a=+m[1],b=+(m[2]||m[1]);for(let k=a;k<=b;k++)out.push(k)}});return out}
+function inWeek(n,w){return readNums(w).includes(n)}
+function stationCase(n){const t=STATIONS[n]||"";const m=/\(T\)/.test(t)?"Telephone":/\(V\)/.test(t)?"Video":"Any";return {id:"s"+n,n:"S"+n,t:`Station ${n}${t?": "+t.replace(/ \((T|V)\)$/,""):""}`,g:stGroup(n),m,booklet:n,brief:null,p:null,mk:null}}
+function groupCounts(){const c=Array(12).fill(0);attempts.forEach(a=>{if(a.g>=0)c[a.g]++});return c}
+function caseFor(id){
+  if(id.startsWith("s"))return stationCase(+id.slice(1));
+  if(id.startsWith("c"))return structuredClone(CASES.find(c=>c.id===id));
+  const p=PRES.find(x=>"p"+x.n===id);return p?{id,n:p.n,t:p.t,g:p.g,m:"Any",crib:p,brief:null,p:null,mk:null}:null;
+}
+function cribFor(c){return c.crib||PRES.find(p=>p.n===c.n)||null}
+function shade(n,max){if(!n)return "transparent";const k=Math.min(1,.25+.75*n/Math.max(3,max));return `color-mix(in srgb,#ff9b7d ${Math.round(k*100)}%,transparent)`}
+
+/* ---------- ring picture ---------- */
+function ringSVG(counts,days){
+  const max=Math.max(...counts),R=120,r=78,cx=150,cy=150,gap=.035;
+  let s="";
+  for(let i=0;i<12;i++){
+    const a0=(i/12)*2*Math.PI-Math.PI/2+gap,a1=((i+1)/12)*2*Math.PI-Math.PI/2-gap;
+    const P=(rad,a)=>`${(cx+rad*Math.cos(a)).toFixed(1)} ${(cy+rad*Math.sin(a)).toFixed(1)}`;
+    const d=`M${P(R,a0)}A${R} ${R} 0 0 1 ${P(R,a1)}L${P(r,a1)}A${r} ${r} 0 0 0 ${P(r,a0)}Z`;
+    const am=(a0+a1)/2;
+    s+=`<path d="${d}" fill="${counts[i]?shade(counts[i],max):"rgba(255,255,255,.08)"}" stroke="rgba(255,255,255,.35)" stroke-width="1" data-g="${i}" style="cursor:pointer"><title>${esc(GROUPS[i])}: ${counts[i]}</title></path>`;
+    s+=`<text x="${(cx+136*Math.cos(am)).toFixed(1)}" y="${(cy+136*Math.sin(am)+4.5).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" opacity=".8">${i+1}</text>`;
+  }
+  return `<svg class="ring" viewBox="0 0 300 300" role="img" aria-label="Clinical experience groups practised">${s}
+<text x="150" y="146" text-anchor="middle" font-size="46" font-weight="800" fill="currentColor">${days}</text>
+<text x="150" y="172" text-anchor="middle" font-size="14" fill="currentColor" opacity=".8">days to the SCA</text></svg>`;
+}
+
+/* ---------- views ---------- */
+function render(){
+  document.querySelectorAll("#tabs button").forEach(b=>b.toggleAttribute("aria-current",b.dataset.go===view||(view==="session"&&b.dataset.go==="cases")));
+  document.querySelector("#tabs button[aria-current]")?.setAttribute("aria-current","page");
+  const v=$("#view");
+  if(view==="home")v.innerHTML=home();
+  else if(view==="cases")v.innerHTML=casesView();
+  else if(view==="progress")v.innerHTML=progress();
+  else if(view==="settings")v.innerHTML=settings();
+  else if(view==="session")v.innerHTML=sessionView();
+  if(view==="session")afterSession();
+}
+
+function home(){
+  const c=groupCounts(),days=Math.max(0,Math.ceil((EXAM-Date.now())/864e5)),w=weekNow(),W=PLAN[w]||[];
+  const sug=CASES.filter(x=>inWeek(x.n,w)).slice(0,3);
+  const done=new Set(attempts.map(a=>a.cid));
+  const stl=ns=>ns.length?`<ul class="list">${ns.map(n=>`<li><button data-open-st="${n}"><span class="num">S${n}</span><span>${esc(STATIONS[n]||"")}</span><span class="tag ${done.has("s"+n)?"full":""}">${done.has("s"+n)?"Done":"Time it"}</span></button></li>`).join("")}</ul>`:"";
+  const recent=attempts.slice(0,3);
+  return `<section class="band"><div class="wrap hero">
+  <div>${ringSVG(c,days)}</div>
+  <div><h1>SCA practice room</h1><p class="muted" style="margin-top:6px">Exam 9 to 12 March 2027; booking closes 8 January. Each ring segment is one of the 12 clinical experience groups, and it fills as you practise it.</p>
+  <div class="groups">${SHORT.map((g,i)=>`<button data-g="${i}"><span class="sw" style="background:${c[i]?shade(c[i],Math.max(...c)):"transparent"}"></span>${i+1}. ${esc(g)}<span class="ct">${c[i]}</span></button>`).join("")}</div></div>
+  </div></section>
+  <div class="wrap section">
+   <div class="cta" style="grid-template-columns:minmax(0,1fr)">
+    <button class="big" data-start-mode="pair"><b>Practise with a colleague</b><span class="muted">One of you plays the patient from a role card and marks; the other consults. One phone is enough.</span></button>
+   </div>
+  </div>
+  <div class="wrap section" style="padding-top:0">
+   <div class="card"><h2>Week ${W[0]}: ${esc(W[3])}</h2>
+    <p class="muted small">From the revision guide plan. Each 1-hour session uses 4 booklet stations: she consults on 2 and role-plays 2 (2 min reading, 12 min consultation, 3 min feedback). Tap a station to time and mark it with the booklet.</p>
+    <div class="week"><p style="margin:0"><b>Monday ${esc(W[1])}:</b> ${esc(W[4])}</p>${stl(W[5]||[])}
+    <p style="margin:12px 0 0"><b>Tuesday ${esc(W[2])}:</b> ${esc(W[6])}</p>${stl(W[7]||[])}</div>
+    <p style="margin-top:14px"><b>On her own (20 to 30 min a day):</b> ${/^\d/.test(W[8]||"")?`read presentations ${esc(W[8])} and say the “Explain” lines aloud.`:`${esc(W[8]||"")}.`} ${readNums(w).length?`<button class="chip" data-week-topics="${w}">Show these topics</button>`:w>=12?`<button class="chip" data-random2>Pick 2 random topics</button>`:""}</p>
+    ${sug.length?`<h3 style="margin-top:16px">Full role cards on this week's topics</h3><ul class="list">${sug.map(caseRow).join("")}</ul>`:""}
+   </div>
+   <h2 style="margin-top:24px">Recent</h2>
+   ${recent.length?`<ul class="list">${recent.map(attemptRow).join("")}</ul>`:`<div class="empty">No practice yet. Your first case will appear here with its domain grades.</div>`}
+  </div>`;
+}
+const caseRow=c=>`<li><button data-open="${c.id}"><span class="num">${c.n}</span><span><b>${esc(c.t)}</b><br><span class="muted small">${esc(SHORT[c.g])} · ${esc(c.m)}</span></span><span class="tag full">Role card</span></button></li>`;
+const presRow=p=>`<li><button data-open="p${p.n}"><span class="num">${p.n}</span><span><b>${esc(p.t)}</b><br><span class="muted small">${esc(SHORT[p.g])}</span></span><span class="tag">Topic</span></button></li>`;
+function attemptRow(a){
+  const g=DOM.map(([k])=>a.grades?.[k]?`<b class="g-${a.grades[k]}">${a.grades[k]}</b>`:"–").join(" ");
+  return `<li><button data-view-attempt="${esc(a.id)}"><span class="num">${esc(a.n||"")}</span><span><b>${esc(a.t)}</b><br><span class="muted small">${new Date(a.at).toLocaleDateString("en-GB",{day:"numeric",month:"short"})} · ${a.mode==="ai"?"AI patient":"Colleague"}</span></span><span class="small" style="white-space:nowrap">${g}</span></button></li>`;
+}
+
+function casesView(){
+  const modeNote=pickMode==="ai"?`<div class="note">Choosing a case for the <b>AI patient</b>. Cases marked “Topic” get a fresh role card written by Claude first (about 20 seconds). <button class="chip" data-mode-switch="pair">Switch to colleague mode</button></div>`:`<div class="note">Choosing a case for <b>colleague practice</b>.</div>`;
+  return `<div class="wrap section"><h1 style="font-size:32px">Cases</h1>${modeNote}
+  <input class="search" id="q" type="search" placeholder="Search 125 topics and 24 role cards" value="${esc(filter.q)}" autocomplete="off">
+  <div class="chips"><button class="chip" data-fg="-1" aria-pressed="${filter.g<0}">All groups</button>${SHORT.map((g,i)=>`<button class="chip" data-fg="${i}" aria-pressed="${filter.g===i}">${esc(g)}</button>`).join("")}</div>
+  <div class="row" style="margin:6px 0 4px"><button class="chip" data-full aria-pressed="${filter.full}">Full role cards only</button><button class="chip" data-surprise>Surprise me</button>${pickMode==="ai"&&filter.g>=0?`<button class="chip" data-gen-group>New case in this group</button>`:""}</div>
+  ${pickMode==="pair"?`<div class="card" style="margin:12px 0"><h3>Booklet station</h3><p class="small muted">Run any of the 225 mock booklet stations: the app times it and gives you the feedback sheet. Case text stays in her booklet.</p><div class="row"><input id="stn" type="number" inputmode="numeric" min="1" max="225" placeholder="Station number" style="width:10em;font-size:16px;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg)"><button class="btn ghost" data-st-go>Time and mark it</button></div></div>`:""}
+  ${filter.nums?`<button class="chip" data-clear-nums aria-pressed="true">Week ${filter.wk+1} topics ✕</button>`:""}
+  <div id="clist">${caseLists()}</div>
+  ${referenceHTML()}
+  </div>`;
+}
+function referenceHTML(){
+  return `<h2 style="margin-top:28px">Reference</h2>
+  <details><summary>The exam in one page</summary><dl>
+  <dt>Cases</dt><dd>12 consultations, 12 minutes each, with short reading time before each</dd>
+  <dt>Where</dt><dd>Remotely on the Osler platform, usually from her own surgery</dd>
+  <dt>Modes</dt><dd>Video and telephone (and face to face on video). No physical examination: say what you would examine and ask for findings</dd>
+  <dt>Marked on</dt><dd>Data gathering and diagnosis; clinical management and medical complexity (weighted more heavily); relating to others</dd>
+  <dt>Grades</dt><dd>${GR.map(g=>`${GRN[g]}: ${GRDEF[g]}`).join(". ")}.</dd>
+  <dt>Pass mark</dt><dd>Set across all 12 cases (borderline regression). One bad case is recoverable; keep going</dd>
+  <dt>Pass rates</dt><dd>First-time candidates have passed at roughly 70 to 81% per diet since 2023 (RCGP summary reports)</dd>
+  <dt>Key dates</dt><dd>Exam 9 to 12 March 2027. Booking closes 8 January 2027. Results 13 April 2027</dd></dl></details>
+  <details><summary>A 12-minute shape to practise</summary><ol class="small"><li><b>0 to 1 min.</b> Open, then let the patient talk without interrupting.</li><li><b>1 to 5 min.</b> Targeted history, red flags out loud, psychosocial context, ideas, concerns and expectations.</li><li><b>5 to 6 min.</b> Working diagnosis in plain words; check understanding.</li><li><b>6 to 11 min.</b> Shared plan with options, safe prescribing, referral, follow-up. The heaviest-weighted domain.</li><li><b>11 to 12 min.</b> Safety-net with specific symptoms and timescales; summarise.</li></ol><p class="small muted">The timer's labels follow this shape.</p></details>
+  <details><summary>What examiners look for (RCGP descriptors)</summary><p class="small" style="white-space:pre-wrap">${esc(DESCR)}</p></details>
+  <details><summary>DVLA quick reference (Group 1 car licence)</summary><div style="overflow-x:auto"><table class="small" style="border-collapse:collapse;width:100%"><tr><th align="left">Condition</th><th align="left">Driving</th><th align="left">Tell DVLA?</th></tr>${DVLA.map(r=>`<tr style="border-top:1px solid var(--line)">${r.map(x=>`<td style="padding:6px 6px 6px 0;vertical-align:top">${esc(x)}</td>`).join("")}</tr>`).join("")}</table></div><p class="small muted">From the revision guide, checked against GOV.UK “Assessing fitness to drive” (updated 7 November 2025). Group 2 is stricter. Check for a newer version before the exam.</p></details>`;
+}
+function caseLists(){
+  const q=filter.q.toLowerCase();
+  const ok=x=>(filter.g<0||x.g===filter.g)&&(!q||x.t.toLowerCase().includes(q)||String(x.n)===q)&&(!filter.nums||filter.nums.includes(x.n));
+  const cs=CASES.filter(ok),ps=filter.full?[]:PRES.filter(ok);
+  return `<h3 style="margin-top:14px">Full role cards <span class="muted">(${cs.length})</span></h3>
+  ${cs.length?`<ul class="list">${cs.map(caseRow).join("")}</ul>`:`<p class="muted">None in this group yet.</p>`}
+  ${filter.full?"":`<h3 style="margin-top:18px">Topics from the revision guide <span class="muted">(${ps.length})</span></h3><ul class="list">${ps.map(presRow).join("")}</ul>`}`;
+}
+let pickMode="pair";
+
+function progress(){
+  const n=attempts.length,ai=attempts.filter(a=>a.mode==="ai").length,c=groupCounts();
+  const last=attempts.slice(0,10);
+  const avg=k=>{const v=last.filter(a=>a.grades?.[k]).map(a=>GRV[a.grades[k]]);return v.length?v.reduce((x,y)=>x+y,0)/v.length:null};
+  const avgs=DOM.map(([k])=>avg(k));
+  const valid=avgs.filter(x=>x!=null);
+  const weakest=valid.length?DOM[avgs.indexOf(Math.min(...valid))][1]:null;
+  const untouched=GROUPS.filter((g,i)=>!c[i]);
+  return `<div class="wrap section"><h1 style="font-size:32px">Progress</h1>
+  <div class="stats"><div class="stat"><b>${n}</b>cases done</div><div class="stat"><b>${ai}</b>with AI patient</div><div class="stat"><b>${12-untouched.length}/12</b>groups covered</div></div>
+  ${weakest?`<p>Weakest domain over your last ${last.length} cases: <b>${esc(weakest)}</b>.</p>`:""}
+  <div class="card"><h2>Domain average, last 10 cases</h2><p class="muted small">Clear fail 0, Fail 1, Pass 2, Clear pass 3. RCGP weights management more heavily.</p>
+  <div class="bars">${DOM.map(([k,name,c],i)=>`<div class="r" style="--c:var(${c})"><span class="small">${esc(name)}</span><span class="t"><i style="width:${avgs[i]==null?0:avgs[i]/3*100}%"></i></span><b>${avgs[i]==null?"–":avgs[i].toFixed(1)}</b></div>`).join("")}</div></div>
+  ${untouched.length&&n?`<div class="card"><h3>Not practised yet</h3><p class="small">${untouched.map(esc).join(" · ")}</p></div>`:""}
+  <h2 style="margin-top:22px">All cases</h2>
+  ${n?attempts.map(a=>`<details id="d-${esc(a.id)}"><summary>${attemptSummary(a)}</summary>${attemptDetail(a)}</details>`).join(""):`<div class="empty">Nothing yet. Finish a case and mark it to see it here.</div>`}
+  <p class="muted small" style="margin-top:16px">${store==="cloud"?"History is saved privately to your Claude account, so it follows you across devices.":"History is saved on this device only."} ${esc(storeMsg)}</p>
+  </div>`;
+}
+function attemptSummary(a){return `<span class="row" style="justify-content:space-between"><span><b>${esc(a.t)}</b> <span class="muted small">${new Date(a.at).toLocaleDateString("en-GB",{day:"numeric",month:"short"})} · ${a.mode==="ai"?"AI":"Colleague"} · ${fmt(a.dur||0)}</span></span><span class="small">${DOM.map(([k])=>a.grades?.[k]?`<b class="g-${a.grades[k]}">${a.grades[k]}</b>`:"–").join(" ")}</span></span>`}
+function attemptDetail(a){
+  let h="";
+  if(a.fb)h+=fbHTML(a.fb);
+  if(a.overall&&!a.fb)h+=`<p class="small">Overall: <b>${esc(a.overall)}</b></p>`;
+  if(a.notes)h+=`<p><b>Notes:</b> ${esc(a.notes)}</p>`;
+  if(a.missed?.length)h+=`<p class="small"><b>Unticked on the checklist:</b> ${a.missed.map(esc).join("; ")}</p>`;
+  if(a.chat?.length)h+=`<details><summary class="small">Transcript (${a.chat.length} messages)</summary><div class="chat">${a.chat.map(m=>`<div class="msg ${m.r==="d"?"dr":"pt"}">${esc(m.x)}<span class="ts">${fmt(m.t)}</span></div>`).join("")}</div></details>`;
+  h+=`<div class="row" style="margin-top:10px"><button class="btn ghost" data-rerun="${esc(a.id)}">Re-run this case</button><button class="btn ghost" data-del="${esc(a.id)}">Delete</button></div>`;
+  return h;
+}
+
+function settings(){
+  return `<div class="wrap section"><h1 style="font-size:32px">Settings</h1>
+  <label class="set"><span>Reading time before each case<br><span class="muted small">RCGP doesn't publish the exact length; the revision plan uses 2 minutes.</span></span><select id="s-read">${[0,1,2,3,4,5].map(m=>`<option value="${m}" ${S.read==m?"selected":""}>${m?m+" min":"None"}</option>`).join("")}</select></label>
+  <label class="set"><span>Consultation length</span><select id="s-len">${[10,12,15,20].map(m=>`<option value="${m}" ${S.len==m?"selected":""}>${m} min${m===12?" (exam)":""}</option>`).join("")}</select></label>
+  <label class="set"><span>Beep when it's time to move to the plan (6 of 12 min), at the final minute and at time up</span><input type="checkbox" id="s-beep" ${S.beep?"checked":""} style="width:22px;height:22px"></label>
+  <div class="card" style="margin-top:20px"><h3>Offline version</h3><p class="small">This copy works with no signal and keeps your history on this phone only. The AI patient lives in the online version in Claude.</p>
+  <p class="small">Case content and feedback are practice aids, not clinical guidance. Management points in the topics come from the revision guide and were written from memory of NICE and CKS; check anything important against CKS.</p></div>
+  </div>`;
+}
+
+/* ---------- session ---------- */
+function startSession(id,mode,obj){
+  const c=obj||caseFor(id);if(!c)return;
+  stopTick();
+  sess={mode,c,stage:"brief",tab:"doc",readEnd:S.read?Date.now()+S.read*60000:0,t0:0,paused:0,pauseAt:0,chat:[],checks:{},grades:{},notes:"",fb:null,busy:false,err:"",beeps:{}};
+  view="session";
+  if(!c.p&&mode==="ai"){genCase(c.id.startsWith("g"));}
+  if(mode==="pair")sess.tab="doc";
+  render();startTick();scrollTo(0,0);
+}
+async function genCase(groupOnly){
+  if(!sample){sess.err="The AI patient needs this page open in Claude while signed in.";render();return}
+  sess.busy=true;sess.err="";render();
+  const crib=cribFor(sess.c);
+  const prompt=`Write one realistic role-play case for practising the RCGP SCA (Simulated Consultation Assessment), set in NHS general practice in England.
+Clinical experience group: ${GROUPS[sess.c.g]}.
+${groupOnly?"Choose any common, exam-typical presentation for this group.":`Presentation: ${sess.c.t}.`}
+${crib?`Keep management consistent with these revision notes (written from memory of NICE/CKS):\nExplain: ${crib.ex||""}\nFirst line: ${crib.l1||""}\nSecond line: ${crib.l2||""}\nRed flags: ${crib.rf||""}\nDVLA: ${crib.dv||""}`:""}
+Make the patient a specific person (vary age, sex, ethnicity, job) with one psychosocial complication and one hidden concern. The case must be completable in 12 minutes. Physical examination is not assessed; give brief findings the doctor gets only if they say they would examine.
+Return JSON only, exactly this shape:
+{"t":"short case title","m":"Face to face" or "Telephone" or "Video","brief":"candidate notes: name, age, relevant record, medicines, recent results (2-4 sentences)","p":{"who":"name, age, occupation","open":"the patient's first words","story":"what they say freely","ask":["5-7 facts revealed only if asked"],"ice":{"i":"ideas","c":"concerns","e":"expectations"},"cues":"manner and how they react","hidden":"what they reveal only if explored","exam":"findings if examined"},"mk":{"dg":["3 data-gathering points"],"cm":["4-5 management points"],"rto":["3 relating-to-others points"]}}`;
+  try{
+    const r=await sample.json(prompt,{cache:false,modelTier:"default"});
+    if(!r||!r.p||!r.mk)throw {message:"The case came back incomplete. Try again."};
+    Object.assign(sess.c,{t:r.t||sess.c.t,m:r.m||"Face to face",brief:r.brief,p:r.p,mk:r.mk,gen:true});
+    if(sess.readEnd)sess.readEnd=Date.now()+S.read*60000;
+  }catch(e){sess.err=e.code==="not_granted"?"Claude access wasn't allowed, so the AI patient can't run.":e.code==="rate_limited"?"Claude is busy or your usage limit is reached. Try again in a little while.":(e.message||"Couldn't write the case.")}
+  sess.busy=false;render();
+}
+function elapsed(){if(!sess||!sess.t0)return 0;return Date.now()-sess.t0-sess.paused-(sess.pauseAt?Date.now()-sess.pauseAt:0)}
+function startTick(){stopTick();tick=setInterval(onTick,250)}
+function stopTick(){if(tick)clearInterval(tick);tick=null}
+function beep(n){if(!S.beep||!audio)return;try{for(let i=0;i<n;i++){const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;o.connect(g);g.connect(audio.destination);const t=audio.currentTime+i*.28;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.start(t);o.stop(t+.25)}}catch{}}
+function onTick(){
+  if(!sess||view!=="session")return;
+  const L=S.len*60000;
+  let label,ms,frac;
+  if(sess.stage==="brief"){
+    if(!sess.readEnd){label="Reading time";ms=0;frac=0}
+    else{ms=Math.max(0,sess.readEnd-Date.now());label="Reading time";frac=1-ms/(S.read*60000);if(ms===0&&!sess.beeps.read){sess.beeps.read=1;beep(1)}}
+  }else if(sess.stage==="consult"){
+    const e=elapsed();ms=L-e;frac=Math.min(1,e/L);
+    const sc=L/12;label=sess.pauseAt?"Paused while the patient replies":e>=L?"Time is up":(SHAPE.find(([b])=>e<b*sc)||SHAPE[4])[1];
+    if(e>=6*sc&&!sess.beeps.h){sess.beeps.h=1;beep(1)}
+    if(e>=11*sc&&!sess.beeps.t){sess.beeps.t=1;beep(2)}
+    if(e>=L&&!sess.beeps.e){sess.beeps.e=1;beep(3)}
+  }else return;
+  const t=$("#t-time");if(t){t.textContent=fmt(sess.stage==="consult"?ms:ms);t.classList.toggle("over",ms<0)}
+  const f=$("#t-fill");if(f){f.style.width=(frac*100)+"%";f.style.background=sess.stage==="brief"?"var(--dg)":frac>=1?"var(--acc)":frac>=11/12?"var(--warn)":"var(--cm)"}
+  const p=$("#t-phase");if(p)p.textContent=label;
+  const d=$("#dial-arc");if(d&&sess.stage==="consult"){const a=Math.min(.9999,frac)*2*Math.PI,x=130+110*Math.sin(a),y=130-110*Math.cos(a);d.setAttribute("d",`M130 20A110 110 0 ${a>Math.PI?1:0} 1 ${x.toFixed(1)} ${y.toFixed(1)}`);d.setAttribute("stroke",frac>=1?"var(--acc)":frac>=11/12?"var(--warn)":"var(--cm)")}
+  const dt=$("#dial-t");if(dt&&sess.stage==="consult"){dt.textContent=fmt(ms)}
+}
+function sessionBar(){
+  const c=sess.c,L=S.len;
+  const marks=sess.stage==="consult"?`<span class="m" style="left:50%"></span><span class="m" style="left:${11/12*100}%"></span>`:"";
+  return `<div class="bar"><div class="wrap">
+   <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.t)}</b><span class="phase" id="t-phase">${sess.stage==="review"?"Marking":"Reading time"}</span></span>
+   <button class="btn ghost" data-quit style="padding:8px 12px;min-height:40px">Exit</button></div>
+   ${sess.stage!=="review"?`<div class="clock" style="margin-top:6px"><span class="time" id="t-time">${sess.stage==="brief"?fmt(S.read*60000):fmt(S.len*60000)}</span><span class="track"><i id="t-fill"></i>${marks}</span></div>`:""}
+  </div></div>`;
+}
+function briefHTML(c){
+  if(c.booklet)return `<div class="notes"><span class="tag">${esc(c.m)}</span>\n\nRead the candidate information for <b>station ${c.booklet}</b> in the booklet.</div>`;
+  if(c.brief)return `<div class="notes"><span class="tag">${esc(c.m)}</span>\n\n${esc(c.brief)}</div>`;
+  return `<div class="notes">Your colleague will play a patient with: <b>${esc(c.t)}</b>.\nNo other notes in the record.</div>`;
+}
+function roleHTML(c){
+  const crib=cribFor(c);
+  if(c.booklet)return `<div class="card"><h3>Station ${c.booklet}</h3><p class="small">Use the patient brief for station ${c.booklet} in the booklet. Keep its marking scheme hidden until feedback, then use the Checklist tab.</p></div>`;
+  if(!c.p){
+    return `<div class="card"><h3>No full role card for this topic</h3><p class="small">Improvise a patient: choose an age, a job and one worry. Give the story freely, but reveal red flags only if asked. Use the crib below to mark management.</p>
+    ${sample?`<button class="btn" data-gen ${sess.busy?"disabled":""}>${sess.busy?`<span class="spin"></span> Writing role card…`:"Write a full role card with Claude"}</button>`:`<p class="muted small">The online version in Claude can write a full role card for this topic.</p>`}</div>${cribHTML(crib)}`;
+  }
+  const p=c.p;
+  return `<div class="card"><p class="small muted" style="margin:0">You are</p><h3>${esc(p.who)}</h3>
+   <p class="open">“${esc(p.open)}”</p>
+   <dl><dt>Your story (say freely)</dt><dd>${esc(p.story)}</dd>
+   <dt>Only if asked</dt><dd><ul>${(p.ask||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></dd>
+   <dt>Ideas</dt><dd>${esc(p.ice?.i)}</dd><dt>Concerns</dt><dd>${esc(p.ice?.c)}</dd><dt>Expectations</dt><dd>${esc(p.ice?.e)}</dd>
+   <dt>How to play it</dt><dd>${esc(p.cues)}</dd>
+   ${p.hidden&&p.hidden!=="None."?`<dt>Hidden agenda</dt><dd>${esc(p.hidden)}</dd>`:""}
+   <dt>If the doctor examines</dt><dd>${esc(p.exam)}</dd></dl></div>${crib?cribHTML(crib,true):""}`;
+}
+function cribHTML(p,fold){
+  if(!p)return "";
+  const body=`<dl>${p.ex?`<dt>Explanation</dt><dd>${esc(p.ex)}</dd>`:""}<dt>First line</dt><dd>${esc(p.l1)}</dd><dt>Second line</dt><dd>${esc(p.l2)}</dd><dt>Red flags</dt><dd>${esc(p.rf)}</dd><dt>DVLA</dt><dd>${esc(p.dv)}</dd></dl><p class="muted small" style="margin-top:8px">From the revision guide (topic ${p.n}). Written from memory of NICE and CKS; check before relying on it.</p>`;
+  return fold?`<details class="card" style="margin-top:12px"><summary>Guide crib: ${esc(p.t)}</summary>${body}</details>`:`<div class="card" style="margin-top:12px"><h3>Guide crib: ${esc(p.t)}</h3>${body}</div>`;
+}
+function checkItems(c,k){const a=(c.mk?.[k]||[]).map((x,i)=>({id:k+i,x,own:1}));return a.concat(SHEET[k].map((x,i)=>({id:k+"s"+i,x})))}
+function checklist(c){
+  const box=it=>`<label class="check"><input type="checkbox" data-ck="${it.id}" ${sess.checks[it.id]?"checked":""}><span>${esc(it.x)}</span></label>`;
+  return DOM.map(([k,name,col])=>{const its=checkItems(c,k),own=its.filter(i=>i.own),sh=its.filter(i=>!i.own);return `<div class="dom" style="--c:var(${col})"><h3>${esc(name)}${k==="cm"?" (weighted)":""}</h3>${own.length?`<p class="small muted" style="margin:4px 0 0">This case</p>${own.map(box).join("")}<p class="small muted" style="margin:10px 0 0">Feedback sheet</p>`:""}${sh.map(box).join("")}</div>`}).join("");
+}
+function dialSVG(){
+  const L=S.len;let ticks="";
+  for(let i=0;i<L;i++){const a=i/L*2*Math.PI;ticks+=`<line x1="${130+96*Math.sin(a)}" y1="${130-96*Math.cos(a)}" x2="${130+86*Math.sin(a)}" y2="${130-86*Math.cos(a)}" stroke="var(--muted)" stroke-width="2"/>`}
+  const ah=Math.PI,a2=11/12*2*Math.PI;
+  return `<svg class="dial" viewBox="0 0 260 260" aria-hidden="true"><circle cx="130" cy="130" r="110" fill="none" stroke="var(--tint)" stroke-width="16"/>${ticks}
+  <path id="dial-arc" d="M130 20A110 110 0 0 1 130 20" fill="none" stroke="var(--cm)" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="${130+110*Math.sin(ah)}" cy="${130-110*Math.cos(ah)}" r="5" fill="var(--acc)"/><circle cx="${130+110*Math.sin(a2)}" cy="${130-110*Math.cos(a2)}" r="5" fill="var(--acc)"/>
+  <text id="dial-t" x="130" y="140" text-anchor="middle" font-size="44" font-weight="800" fill="currentColor" font-family="Figtree,system-ui">${fmt(L*60000)}</text>
+  <text x="130" y="168" text-anchor="middle" font-size="13" fill="var(--muted)" font-family="Figtree,system-ui">dots: start the plan, final minute</text></svg>`;
+}
+function sessionView(){
+  const c=sess.c;let h=sessionBar()+`<div class="wrap" style="padding-bottom:24px">`;
+  if(sess.err)h+=`<div class="note" style="border-left:4px solid var(--acc)">${esc(sess.err)} ${sess.mode==="ai"&&!c.p?`<button class="chip" data-gen>Try again</button>`:""}</div>`;
+  if(sess.stage==="review")return h+reviewHTML()+`</div>`;
+  if(sess.mode==="pair"){
+    h+=`<div class="seg" role="group"><button data-tab="doc" aria-pressed="${sess.tab==="doc"}">Doctor's notes</button><button data-tab="role" aria-pressed="${sess.tab==="role"}">Role card</button><button data-tab="mark" aria-pressed="${sess.tab==="mark"}">Checklist</button></div>`;
+    if(sess.stage==="consult"&&sess.tab!=="doc")h+=dialSVG();
+    if(sess.tab==="doc")h+=`<p class="muted small">Show this to the doctor during reading time. The role player keeps the other two tabs.</p>`+briefHTML(c);
+    if(sess.tab==="role")h+=roleHTML(c);
+    if(sess.tab==="mark")h+=`<p class="muted small">Tick as the doctor does each thing. Unticked items go into the case notes.</p>`+checklist(c);
+    h+=`<div class="row" style="margin-top:18px">${sess.stage==="brief"?`<button class="btn" data-begin>Start the ${S.len}-minute consultation</button>`:`<button class="btn warn" data-end>End consultation and mark</button>`}</div>`;
+    return h+`</div>`;
+  }
+  /* AI */
+  if(!c.p){
+    if(sess.busy)h+=`<div class="card" style="margin-top:16px"><p><span class="spin"></span> Claude is writing a patient for <b>${esc(c.t)}</b>…</p><p class="muted small">Reading time starts when the notes are ready.</p></div>`;
+    else if(!sample)h+=`<div class="card" style="margin-top:16px"><h3>AI patient not available here</h3><p class="small">Open this page in Claude (the app or claude.ai) while signed in, then allow Claude when asked.</p></div>`;
+    return h+`</div>`;
+  }
+  if(sess.stage==="brief"){
+    h+=`<h2 style="margin-top:16px">Patient notes</h2>`+briefHTML(c)+`<p class="muted small" style="margin-top:12px">You speak first. Type as you would talk, or tap the microphone on the iPhone keyboard to dictate. Say “I'd like to examine…” to get findings. Type PAUSE ROLE-PLAY if you need to step out.</p><div class="row"><button class="btn" data-begin>Start the ${S.len}-minute consultation</button></div>`;
+    return h+`</div>`;
+  }
+  h+=`<div class="chat" id="chat">${sess.chat.length?"":`<p class="muted small">The patient is waiting. Open the consultation.</p>`}${sess.chat.map(m=>`<div class="msg ${m.r==="d"?"dr":"pt"}">${esc(m.x)}<span class="ts">${fmt(m.t)}</span></div>`).join("")}${sess.busy?`<div class="msg pt" id="live"><span class="spin"></span></div>`:""}</div>
+  <div class="compose"><textarea id="say" rows="1" placeholder="Speak to the patient…" enterkeyhint="send"></textarea>${dict?`<button class="btn ghost" data-mic aria-label="Dictate" style="padding:10px">🎙</button>`:""}<button class="btn" data-send ${sess.busy?"disabled":""}>Send</button></div>
+  <div class="row" style="margin-top:6px"><button class="btn warn" data-end>End consultation and get feedback</button></div>`;
+  return h+`</div>`;
+}
+function afterSession(){
+  onTick();
+  const ch=$("#chat");if(ch)ch.lastElementChild?.scrollIntoView({block:"end"});
+  const say=$("#say");if(say){say.value=sess.draft||"";say.addEventListener("input",()=>{sess.draft=say.value;say.style.height="auto";say.style.height=Math.min(140,say.scrollHeight)+"px"});say.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!matchMedia("(pointer:coarse)").matches){e.preventDefault();send()}})}
+}
+function begin(){
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume?.()}catch{}
+  try{navigator.wakeLock?.request("screen").then(w=>wake=w).catch(()=>{})}catch{}
+  sess.stage="consult";sess.t0=Date.now();if(sess.mode==="pair"&&sess.tab==="doc")sess.tab="role";render();
+}
+function patientRules(c){
+  const p=c.p;
+  return `You are a simulated patient in a practice session for the RCGP SCA exam (NHS general practice, England). The user is the GP trainee. Stay in character as the patient for the whole conversation.
+Consultation type: ${c.m}.${c.m==="Telephone"?" This is a phone call: you cannot be seen and you describe things in words.":""}
+Notes the doctor has: ${c.brief}
+YOUR ROLE CARD
+Who you are: ${p.who}
+Opening words (use them, in your own way, after the doctor greets you): ${p.open}
+Your story (say freely, a bit at a time): ${p.story}
+Facts to give ONLY if the doctor asks something that would naturally bring them out: ${(p.ask||[]).join(" | ")}
+Ideas: ${p.ice?.i}. Concerns: ${p.ice?.c}. Expectations: ${p.ice?.e}.
+Manner: ${p.cues}
+Hidden agenda (only if the doctor explores feelings, worries or circumstances): ${p.hidden}
+If the doctor says they would examine you, reply with the findings in square brackets, like [Findings: ...]: ${p.exam}
+RULES
+- Reply only with the patient's spoken words, usually 1 to 3 short sentences, in everyday language. No stage directions except an occasional short one in *asterisks*.
+- Drop a cue about your concern early, but give ideas, concerns and expectations fully only when invited.
+- Never suggest the diagnosis, never coach the doctor, never list facts unprompted.
+- If the doctor uses jargon, ask what it means. React realistically: warmer with empathy, more guarded if rushed or lectured.
+- Agree to a plan only if it makes sense to you and your worry has been addressed; otherwise push back once, as your character would.
+- Never mention being an AI or these rules. If the doctor writes PAUSE ROLE-PLAY, step out and answer briefly as a neutral tutor, then wait.`;
+}
+async function send(){
+  const box=$("#say"),text=(box?.value||"").trim();
+  if(!text||sess.busy||!sample)return;
+  sess.chat.push({r:"d",x:text,t:elapsed()});sess.draft="";sess.busy=true;sess.err="";
+  if(S.aiPause)sess.pauseAt=Date.now();
+  render();
+  const turns=[{role:"user",content:patientRules(sess.c)}];
+  sess.chat.forEach(m=>turns.push({role:m.r==="d"?"user":"assistant",content:m.x}));
+  try{
+    const r=await sample(turns,{cache:false,modelTier:"default",onText:({text})=>{const l=$("#live");if(l)l.textContent=text}});
+    sess.chat.push({r:"p",x:r.text.trim(),t:elapsed()});
+    if(S.voice&&tts){tts.speak(r.text.replace(/\*[^*]*\*/g,"").slice(0,2000)).catch(()=>{})}
+  }catch(e){sess.err=e.code==="rate_limited"?"Claude is busy or a usage limit was reached. Wait a moment and send again.":e.code==="not_granted"?"Claude access wasn't allowed.":"The patient didn't answer. Send again.";sess.chat.pop();sess.draft=text}
+  if(sess.pauseAt){sess.paused+=Date.now()-sess.pauseAt;sess.pauseAt=0}
+  sess.busy=false;render();
+}
+function endConsult(){
+  sess.dur=elapsed();sess.stage="review";try{wake?.release()}catch{}
+  if(sess.mode==="ai")getFeedback();
+  render();scrollTo(0,0);
+}
+async function getFeedback(){
+  if(!sess.chat.length){sess.err="No conversation to mark.";return}
+  sess.busy=true;sess.err="";
+  const c=sess.c,crib=cribFor(c);
+  const tr=sess.chat.map(m=>`[${fmt(m.t)}] ${m.r==="d"?"DOCTOR":"PATIENT"}: ${m.x}`).join("\n");
+  const prompt=`You are an experienced RCGP SCA examiner. Mark this practice consultation by a GP trainee (ST3). It was typed, not spoken, so judge wording and structure, not tone or body language. Be specific and honest, quote the doctor's words, and do not invent things that did not happen. Clinical management carries the most weight in the SCA.
+Grades for each domain: CP (clear pass), P (pass), F (fail), CF (clear fail).
+Domains: Data gathering and diagnosis (dg); Clinical management and medical complexity (cm); Relating to others (rto).
+${DESCR}
+Allowed time: ${S.len} minutes. Time used: ${fmt(sess.dur)}.
+CASE
+Notes given to the doctor: ${c.brief}
+Patient role card: ${JSON.stringify(c.p)}
+Examiner points: ${JSON.stringify(c.mk)}
+${crib?`Revision guide crib (from memory of NICE/CKS, may need checking): first line ${crib.l1}; second line ${crib.l2}; red flags ${crib.rf}; DVLA ${crib.dv}`:""}
+TRANSCRIPT (times are minutes:seconds into the consultation)
+${tr}
+Return JSON only:
+{"overall":"Pass|Bare pass|Bare fail|Fail","summary":"2 sentences: overall verdict and the single most important thing to fix","dg":{"grade":"CP|P|F|CF","did":["up to 3 specific strengths"],"missed":["up to 3 specific gaps"]},"cm":{"grade":"...","did":[...],"missed":[...]},"rto":{"grade":"...","did":[...],"missed":[...]},"timing":"one sentence on pace, e.g. when management started","phrase":"one model sentence she could say next time at the weakest moment","check":["any management point in your feedback she should verify against NICE CKS, or empty"]}`;
+  try{
+    const fb=await sample.json(prompt,{cache:false,modelTier:"complex"});
+    if(!fb||!fb.dg)throw {message:"Feedback came back incomplete."};
+    sess.fb=fb;if(OVERALL.includes(fb.overall))sess.overall=fb.overall;DOM.forEach(([k])=>{if(GR.includes(fb[k]?.grade))sess.grades[k]=fb[k].grade});
+  }catch(e){sess.err=e.code==="rate_limited"?"Claude is busy or a usage limit was reached. Try feedback again shortly.":(e.message||"Couldn't get feedback.")+" You can still grade yourself and save."}
+  sess.busy=false;render();
+}
+function fbHTML(fb){
+  return `<div class="card" style="margin-top:12px">${fb.overall?`<p class="small muted" style="margin:0">Overall: <b>${esc(fb.overall)}</b></p>`:""}<p><b>${esc(fb.summary)}</b></p>${DOM.map(([k,name,col])=>{const d=fb[k]||{};return `<div class="dom" style="--c:var(${col})"><h3>${esc(name)}: ${esc(GRN[d.grade]||d.grade||"")}</h3>${d.did?.length?`<p class="small" style="margin:0"><b>Did well</b></p><ul class="small">${d.did.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}${d.missed?.length?`<p class="small" style="margin:0"><b>Missed</b></p><ul class="small">${d.missed.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</div>`}).join("")}
+  ${fb.timing?`<p class="small"><b>Timing:</b> ${esc(fb.timing)}</p>`:""}${fb.phrase?`<p class="small"><b>Try saying:</b> “${esc(fb.phrase)}”</p>`:""}${fb.check?.length?`<p class="small muted"><b>Check in CKS:</b> ${fb.check.map(esc).join("; ")}</p>`:""}</div>`;
+}
+function reviewHTML(){
+  let h=`<h2 style="margin-top:16px">${sess.mode==="ai"?"Examiner feedback":"Mark the consultation"}</h2><p class="muted small">Consultation lasted ${fmt(sess.dur)} of ${S.len}:00.</p>`;
+  if(sess.mode==="ai"){
+    if(sess.busy)h+=`<div class="card"><p><span class="spin"></span> Claude is marking the consultation against the three domains…</p></div>`;
+    else if(sess.fb)h+=fbHTML(sess.fb);
+    else if(sess.err)h+=`<button class="btn ghost" data-refb>Try feedback again</button>`;
+  }else{
+    const tot=DOM.reduce((n,[k])=>n+checkItems(sess.c,k).length,0),done=Object.values(sess.checks).filter(Boolean).length;
+    h+=`<p>Checklist: <b>${done} of ${tot}</b> ticked.</p>`;
+  }
+  h+=`<div class="card" style="margin-top:12px"><h3>${sess.mode==="ai"?"Your grades (adjust if you disagree)":"Grade each domain"}</h3>${DOM.map(([k,name,col])=>`<div class="dom" style="--c:var(${col})"><b class="small">${esc(name)}</b><div class="grades">${GR.map(g=>`<button data-grade="${k}:${g}" aria-pressed="${sess.grades[k]===g}">${g}</button>`).join("")}</div></div>`).join("")}
+  <p class="small muted">${GR.map(g=>`${g}: ${GRDEF[g]}`).join(". ")}.</p>
+  <b class="small">Overall judgement</b><div class="grades" style="--c:var(--ink)">${OVERALL.map(o=>`<button data-overall="${o}" aria-pressed="${sess.overall===o}">${o}</button>`).join("")}</div>
+  <label class="set" style="border:0"><span class="small"><b>Experience group</b></span><select id="grp">${GROUPS.map((g,i)=>`<option value="${i}" ${sess.c.g===i?"selected":""}>${esc(g)}</option>`).join("")}</select></label>
+  <label for="nt" class="small"><b>Notes for next time</b></label><textarea id="nt" placeholder="One thing per domain to work on">${esc(sess.notes)}</textarea>
+  <div class="row" style="margin-top:12px"><button class="btn" data-save ${sess.busy?"disabled":""}>Save to progress</button><button class="btn ghost" data-discard>Discard</button></div></div>`;
+  if(sess.mode==="pair")h+=`<details class="card" style="margin-top:12px"><summary>Checklist</summary>${checklist(sess.c)}</details>`;
+  return h;
+}
+async function saveSession(){
+  const c=sess.c,missed=[];
+  if(sess.mode==="pair")DOM.forEach(([k])=>checkItems(c,k).forEach(it=>{if(!sess.checks[it.id])missed.push(it.x)}));
+  const g=+($("#grp")?.value??c.g);
+  const a={kind:"attempt",id:"a"+Date.now().toString(36),at:Date.now(),mode:sess.mode,cid:c.id,n:c.n||"",t:c.t,g:isNaN(g)?c.g:g,dur:sess.dur||0,grades:sess.grades,overall:sess.overall||null,notes:($("#nt")?.value||"").slice(0,2000),missed:missed.slice(0,20)};
+  if(sess.mode==="ai"){a.fb=sess.fb||null;a.chat=sess.chat.slice(0,120)}
+  if(c.gen)a.case={id:c.id,n:c.n,t:c.t,g:c.g,m:c.m,brief:c.brief,p:c.p,mk:c.mk,gen:true};
+  sess=null;stopTick();view="progress";render();
+  await saveAttempt(a);render();
+  const d=document.getElementById("d-"+a.id);if(d){d.open=true;d.scrollIntoView({block:"start"})}
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,path[data-g]");if(!t)return;
+  const D=t.dataset;
+  if(D.go){view=D.go==="cases"&&sess?"session":D.go;render();scrollTo(0,0);return}
+  if(D.g!=null&&!D.fg){filter.g=+D.g;view="cases";render();scrollTo(0,0);return}
+  if(D.startMode){pickMode=D.startMode;view="cases";render();scrollTo(0,0);return}
+  if(D.modeSwitch){pickMode=D.modeSwitch;render();return}
+  if(D.fg!=null){filter.g=+D.fg;render();return}
+  if(D.full!=null){filter.full=!filter.full;render();return}
+  if(D.surprise!=null){const pool=filter.full||pickMode==="pair"?CASES:[...CASES,...PRES.map(p=>({id:"p"+p.n,g:p.g}))];const f=pool.filter(x=>filter.g<0||x.g===filter.g);const x=f[Math.floor(Math.random()*f.length)];if(x)startSession(x.id,pickMode);return}
+  if(D.genGroup!=null){startSession(null,"ai",{id:"g"+filter.g,n:"",t:"New case: "+SHORT[filter.g],g:filter.g,m:"Any",brief:null,p:null,mk:null});return}
+  if(D.openSt){pickMode="pair";startSession("s"+D.openSt,"pair");return}
+  if(D.stGo!=null){const n=+($("#stn")?.value||0);if(n>=1&&n<=225)startSession("s"+n,"pair");else $("#stn")?.focus();return}
+  if(D.weekTopics!=null){filter={g:-1,q:"",full:false,nums:readNums(+D.weekTopics),wk:+D.weekTopics};view="cases";render();scrollTo(0,0);return}
+  if(D.random2!=null){const a=[...PRES].sort(()=>Math.random()-.5).slice(0,2).map(p=>p.n);filter={g:-1,q:"",full:false,nums:a,wk:weekNow()};view="cases";render();scrollTo(0,0);return}
+  if(D.clearNums!=null){filter.nums=null;render();return}
+  if(D.open){if(sess&&!confirmLeave())return;startSession(D.open,pickMode);return}
+  if(D.rerun){const a=attempts.find(x=>x.id===D.rerun);if(a){pickMode=a.mode;startSession(a.cid,a.mode,a.case?structuredClone(a.case):null)}return}
+  if(D.viewAttempt){view="progress";render();const d=document.getElementById("d-"+D.viewAttempt);if(d){d.open=true;d.scrollIntoView({block:"start"})}return}
+  if(D.del){if(t.dataset.armed){deleteAttempt(D.del)}else{t.dataset.armed=1;t.textContent="Tap again to delete";t.classList.add("warn")}return}
+  if(!sess)return;
+  if(D.quit!=null){if(sess.stage==="consult"&&!t.dataset.armed){t.dataset.armed=1;t.textContent="Tap again to exit";return}sess=null;stopTick();view="home";render();return}
+  if(D.tab){sess.tab=D.tab;render();return}
+  if(D.begin!=null){begin();return}
+  if(D.end!=null){endConsult();return}
+  if(D.gen!=null){genCase(sess.c.id.startsWith("g"));return}
+  if(D.send!=null){send();return}
+  if(D.mic!=null){micToggle();return}
+  if(D.grade){const [k,g]=D.grade.split(":");sess.grades[k]=sess.grades[k]===g?undefined:g;sess.notes=$("#nt")?.value||"";const gv=$("#grp")?.value;if(gv!=null)sess.c.g=+gv;render();return}
+  if(D.overall){sess.overall=sess.overall===D.overall?null:D.overall;sess.notes=$("#nt")?.value||"";const gv=$("#grp")?.value;if(gv!=null)sess.c.g=+gv;render();return}
+  if(D.refb!=null){getFeedback();render();return}
+  if(D.save!=null){saveSession();return}
+  if(D.discard!=null){if(!t.dataset.armed){t.dataset.armed=1;t.textContent="Tap again to discard";return}sess=null;stopTick();view="home";render();return}
+});
+function confirmLeave(){return sess.stage!=="consult"}
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.ck&&sess){sess.checks[t.dataset.ck]=t.checked;return}
+  const map={"s-read":["read",+t.value],"s-len":["len",+t.value],"s-beep":["beep",t.checked],"s-voice":["voice",t.checked],"s-pause":["aiPause",t.checked]};
+  if(map[t.id]){S[map[t.id][0]]=map[t.id][1];ls.set("settings",S)}
+});
+document.addEventListener("input",e=>{if(e.target.id==="q"){filter.q=e.target.value;const l=$("#clist");if(l)l.innerHTML=caseLists()}});
+let listening=false;
+async function micToggle(){
+  if(!dict)return;
+  if(listening){try{await dict.stop()}catch{}return}
+  try{
+    dict.onFinal(({text})=>{const b=$("#say");if(b){b.value=(b.value?b.value+" ":"")+text;sess.draft=b.value}});
+    dict.onState(({state})=>{listening=state==="listening";const m=document.querySelector("[data-mic]");if(m)m.classList.toggle("warn",listening)});
+    dict.start().catch(()=>{});
+  }catch{}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)onTick()});
+
+render();initStore();initAI();
+}
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script></body></html>
