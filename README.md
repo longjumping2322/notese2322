@@ -1,3 +1,3 @@
-# SCA practice
+# Practice timer
 
-Offline practice timer and role cards. Fictional cases; no personal data.
+Personal study tool.
